@@ -1,0 +1,152 @@
+{
+  "source": "sample_logs.csv",
+  "rule": {
+    "threshold": 5,
+    "window_minutes": 5
+  },
+  "valid_events": 16,
+  "skipped_rows": 0,
+  "warnings": [],
+  "alert_count": 2,
+  "alerts": [
+    {
+      "id": "SOC-001",
+      "title": "Suspected brute force",
+      "technique": {
+        "id": "T1110",
+        "name": "Brute Force",
+        "url": "https://attack.mitre.org/techniques/T1110/"
+      },
+      "severity": "medium",
+      "source_ip": "198.51.100.24",
+      "username": "billing-admin",
+      "started_at": "2026-11-27T09:10:00Z",
+      "ended_at": "2026-11-27T09:15:30Z",
+      "triggered_at": "2026-11-27T09:15:00Z",
+      "failure_count": 6,
+      "subsequent_success": null,
+      "assessment": "Repeated failures are consistent with suspected brute force.",
+      "recommendations": [
+        "Review nearby account activity and check whether the source IP and device are expected.",
+        "Review MFA enrollment, challenges, and outcomes for the account."
+      ],
+      "evidence": [
+        {
+          "timestamp": "2026-11-27T09:10:00Z",
+          "source_ip": "198.51.100.24",
+          "username": "billing-admin",
+          "outcome": "failure",
+          "line": 6
+        },
+        {
+          "timestamp": "2026-11-27T09:11:00Z",
+          "source_ip": "198.51.100.24",
+          "username": "billing-admin",
+          "outcome": "failure",
+          "line": 7
+        },
+        {
+          "timestamp": "2026-11-27T09:12:00Z",
+          "source_ip": "198.51.100.24",
+          "username": "billing-admin",
+          "outcome": "failure",
+          "line": 8
+        },
+        {
+          "timestamp": "2026-11-27T09:13:00Z",
+          "source_ip": "198.51.100.24",
+          "username": "billing-admin",
+          "outcome": "failure",
+          "line": 9
+        },
+        {
+          "timestamp": "2026-11-27T09:15:00Z",
+          "source_ip": "198.51.100.24",
+          "username": "billing-admin",
+          "outcome": "failure",
+          "line": 10
+        },
+        {
+          "timestamp": "2026-11-27T09:15:30Z",
+          "source_ip": "198.51.100.24",
+          "username": "billing-admin",
+          "outcome": "failure",
+          "line": 11
+        }
+      ]
+    },
+    {
+      "id": "SOC-002",
+      "title": "Suspected brute force",
+      "technique": {
+        "id": "T1110",
+        "name": "Brute Force",
+        "url": "https://attack.mitre.org/techniques/T1110/"
+      },
+      "severity": "high",
+      "source_ip": "198.51.100.24",
+      "username": "billing-admin",
+      "started_at": "2026-11-27T09:30:00Z",
+      "ended_at": "2026-11-27T09:32:20Z",
+      "triggered_at": "2026-11-27T09:32:00Z",
+      "failure_count": 5,
+      "subsequent_success": {
+        "timestamp": "2026-11-27T09:32:20Z",
+        "source_ip": "198.51.100.24",
+        "username": "billing-admin",
+        "outcome": "success",
+        "line": 17
+      },
+      "assessment": "A subsequent login succeeded from the same source IP and account. Verify the session's legitimacy before concluding that the account was compromised.",
+      "recommendations": [
+        "Verify the successful login with the account owner and review activity in that session.",
+        "Review nearby account activity and check whether the source IP and device are expected.",
+        "Review MFA enrollment, challenges, and outcomes for the account."
+      ],
+      "evidence": [
+        {
+          "timestamp": "2026-11-27T09:30:00Z",
+          "source_ip": "198.51.100.24",
+          "username": "billing-admin",
+          "outcome": "failure",
+          "line": 12
+        },
+        {
+          "timestamp": "2026-11-27T09:30:30Z",
+          "source_ip": "198.51.100.24",
+          "username": "billing-admin",
+          "outcome": "failure",
+          "line": 13
+        },
+        {
+          "timestamp": "2026-11-27T09:31:00Z",
+          "source_ip": "198.51.100.24",
+          "username": "billing-admin",
+          "outcome": "failure",
+          "line": 14
+        },
+        {
+          "timestamp": "2026-11-27T09:31:30Z",
+          "source_ip": "198.51.100.24",
+          "username": "billing-admin",
+          "outcome": "failure",
+          "line": 15
+        },
+        {
+          "timestamp": "2026-11-27T09:32:00Z",
+          "source_ip": "198.51.100.24",
+          "username": "billing-admin",
+          "outcome": "failure",
+          "line": 16
+        },
+        {
+          "timestamp": "2026-11-27T09:32:20Z",
+          "source_ip": "198.51.100.24",
+          "username": "billing-admin",
+          "outcome": "success",
+          "line": 17
+        }
+      ]
+    }
+  ]
+}

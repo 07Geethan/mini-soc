@@ -1,0 +1,17 @@
+timestamp,source_ip,username,outcome
+2026-11-27T09:00:00Z,192.0.2.10,alex,success
+2026-11-27T09:01:00Z,192.0.2.11,jordan,failure
+2026-11-27T09:02:00Z,192.0.2.11,jordan,failure
+2026-11-27T09:03:00Z,192.0.2.11,jordan,success
+2026-11-27T09:10:00Z,198.51.100.24,billing-admin,failure
+2026-11-27T09:11:00Z,198.51.100.24,billing-admin,failure
+2026-11-27T09:12:00Z,198.51.100.24,billing-admin,failure
+2026-11-27T09:13:00Z,198.51.100.24,billing-admin,failure
+2026-11-27T09:15:00Z,198.51.100.24,billing-admin,failure
+2026-11-27T09:15:30Z,198.51.100.24,billing-admin,failure
+2026-11-27T09:30:00Z,198.51.100.24,billing-admin,failure
+2026-11-27T09:30:30Z,198.51.100.24,billing-admin,failure
+2026-11-27T09:31:00Z,198.51.100.24,billing-admin,failure
+2026-11-27T09:31:30Z,198.51.100.24,billing-admin,failure
+2026-11-27T09:32:00Z,198.51.100.24,billing-admin,failure
+2026-11-27T09:32:20Z,198.51.100.24,billing-admin,success
