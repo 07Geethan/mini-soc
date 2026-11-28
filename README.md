@@ -52,14 +52,29 @@ python3.11 -m venv .venv
 
 Choose **Normal login** for the zero-alert demo, **Mixed activity** for the two-alert demo, or **Upload CSV** to analyze a different file. The alert queue puts high-priority episodes first. Use the severity filter and select an alert to inspect its evidence. **Download full JSON report** exports the entire run.
 
+### Run on Vercel
+
+Import the repository in Vercel with the repository root as the project directory. The Flask preset loads `app.py`, installs `requirements.txt`, and uses Python 3.13 from `.python-version`. The upload page runs at `/`. Each request analyzes one CSV and returns the evidence and a JSON download. The request limit is 64 KiB including form fields.
+
+To run the same page locally with Python 3.13 and uv:
+
+```sh
+uv run --with-requirements requirements.txt -- python -m flask --app app run
+```
+
+To exercise Vercel’s own local runner without linking an account, run `npx vercel@latest dev --local`.
+
 ## Verification results
 
 ```sh
 python3 -m unittest discover -s tests -p 'test_analysis.py' -v
 .venv/bin/python -m unittest discover -s tests -v
+uv run --with-requirements requirements.txt -- python -m unittest discover -s tests -p 'test_vercel_app.py' -v
 ```
 
 The CLI suite passed all **15 tests**. The full suite passed all **18 tests** on Python 3.11.16 with Streamlit 1.67.0.
+
+With both dashboard dependencies installed, all **21 tests** passed on Python 3.13. Vercel’s local runner served the normal demo and returned a report for the uploaded mixed sample.
 
 | Scenario | Observed result |
 | --- | --- |

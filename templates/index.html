@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mini SOC | Authentication triage</title>
+  <style>
+    :root { color-scheme: dark; background: #0f172a; color: #f8fafc; font: 16px/1.5 system-ui, sans-serif; }
+    body { max-width: 60rem; margin: 0 auto; padding: 2.5rem 1rem; overflow-wrap: anywhere; }
+    header, section { margin-bottom: 1.75rem; }
+    h1, h2, p { margin: 0 0 0.75rem; }
+    h1 { font-size: clamp(1.9rem, 5vw, 2.8rem); line-height: 1.15; }
+    h2 { font-size: 1.25rem; }
+    a { color: #86efac; }
+    nav, form { display: flex; align-items: end; flex-wrap: wrap; gap: 1rem; }
+    form, details, .metric { background: #1b263b; border: 1px solid #475569; border-radius: 0.65rem; padding: 1rem; }
+    label { display: grid; gap: 0.3rem; min-width: 0; }
+    input, button { font: inherit; min-height: 2.75rem; max-width: 100%; box-sizing: border-box; }
+    input[type=number] { width: 8rem; padding: 0.25rem 0.5rem; }
+    button { background: #86efac; color: #0f172a; font-weight: 650; border: 0; border-radius: 0.4rem; padding: 0.45rem 0.9rem; }
+    button, summary { cursor: pointer; }
+    .muted { color: #cbd5e1; margin-top: 0.65rem; }
+    .error { color: #fda4af; }
+    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.75rem; margin: 1rem 0; }
+    .metric strong { display: block; font-size: 1.4rem; }
+    details { margin: 0.65rem 0; }
+    summary { font-weight: 650; }
+    details[open] summary { margin-bottom: 1rem; }
+    .table { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; margin-bottom: 0.75rem; text-align: left; }
+    th, td { padding: 0.4rem 0.6rem; border-bottom: 1px solid #475569; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Mini SOC authentication triage</h1>
+      <nav aria-label="Demo datasets">
+        <a href="/?demo=mixed">Mixed activity demo</a>
+        <a href="/?demo=normal">Normal login demo</a>
+      </nav>
+    </header>
+
+    <section aria-label="Analyze authentication logs">
+      <form action="/" method="post" enctype="multipart/form-data">
+        <label>Authentication CSV <input type="file" name="csv" accept=".csv,text/csv" required></label>
+        <label>Minimum failures <input name="threshold" type="number" min="1" value="{{ rule.threshold }}" required></label>
+        <label>Window in minutes <input name="window_minutes" type="number" min="1" value="{{ rule.window_minutes }}" required></label>
+        <button type="submit">Analyze CSV</button>
+      </form>
+      <p class="muted">Upload a synthetic log. The request limit is {{ config.MAX_CONTENT_LENGTH // 1024 }} KiB.</p>
+      {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
+    </section>
+
+    {% if report %}
+      <section aria-labelledby="report-title">
+        <h2 id="report-title">Investigation report</h2>
+        <p>{{ report.source }}</p>
+        <div class="metrics">
+          <div class="metric">Valid events <strong>{{ report.valid_events }}</strong></div>
+          <div class="metric">Alerts <strong>{{ report.alert_count }}</strong></div>
+          <div class="metric">High severity <strong>{{ report.alerts | selectattr('severity', 'equalto', 'high') | list | length }}</strong></div>
+          <div class="metric">Skipped rows <strong>{{ report.skipped_rows }}</strong></div>
+        </div>
+        <p><a href="data:application/json;base64,{{ download }}" download="mini-soc-report.json">Download JSON report</a></p>
+        {% if report.warnings %}
+          <details>
+            <summary>Skipped rows</summary>
+            <ul>{% for warning in report.warnings %}<li>Line {{ warning.line }}: {{ warning.reason }}</li>{% endfor %}</ul>
+          </details>
+        {% endif %}
+        {% for alert in report.alerts | sort(attribute='severity') %}
+          <details>
+            <summary>{{ alert.severity | title }} · {{ alert.username }} · {{ alert.source_ip }} · {{ alert.failure_count }} failures</summary>
+            <p>{{ alert.id }} · {{ alert.title }} · <a href="{{ alert.technique.url }}">MITRE ATT&amp;CK {{ alert.technique.id }}</a></p>
+            <p>{{ alert.assessment }}</p>
+            <div class="table">
+              <table aria-label="{{ alert.id }} evidence">
+                <thead><tr><th scope="col">Time (UTC)</th><th scope="col">Outcome</th><th scope="col">CSV line</th></tr></thead>
+                <tbody>
+                  {% for event in alert.evidence %}
+                    <tr><td>{{ event.timestamp }}</td><td>{{ event.outcome }}</td><td>{{ event.line }}</td></tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+            <ul>{% for recommendation in alert.recommendations %}<li>{{ recommendation }}</li>{% endfor %}</ul>
+          </details>
+        {% else %}
+          <p>No alerts matched the rule.</p>
+        {% endfor %}
+      </section>
+    {% endif %}
+  </main>
+</body>
+</html>

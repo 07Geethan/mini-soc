@@ -1,0 +1,12 @@
+/*
+!/.python-version
+!/app.py
+!/requirements.txt
+!/vercel.json
+!/mini_soc/
+!/templates/
+!/sample_logs.csv
+!/examples/
+/examples/*
+!/examples/normal_login.csv
+__pycache__/
