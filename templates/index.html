@@ -5,92 +5,211 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Mini SOC | Authentication triage</title>
   <style>
-    :root { color-scheme: dark; background: #0f172a; color: #f8fafc; font: 16px/1.5 system-ui, sans-serif; }
-    body { max-width: 60rem; margin: 0 auto; padding: 2.5rem 1rem; overflow-wrap: anywhere; }
-    header, section { margin-bottom: 1.75rem; }
-    h1, h2, p { margin: 0 0 0.75rem; }
-    h1 { font-size: clamp(1.9rem, 5vw, 2.8rem); line-height: 1.15; }
-    h2 { font-size: 1.25rem; }
-    a { color: #86efac; }
-    nav, form { display: flex; align-items: end; flex-wrap: wrap; gap: 1rem; }
-    form, details, .metric { background: #1b263b; border: 1px solid #475569; border-radius: 0.65rem; padding: 1rem; }
-    label { display: grid; gap: 0.3rem; min-width: 0; }
-    input, button { font: inherit; min-height: 2.75rem; max-width: 100%; box-sizing: border-box; }
-    input[type=number] { width: 8rem; padding: 0.25rem 0.5rem; }
-    button { background: #86efac; color: #0f172a; font-weight: 650; border: 0; border-radius: 0.4rem; padding: 0.45rem 0.9rem; }
-    button, summary { cursor: pointer; }
-    .muted { color: #cbd5e1; margin-top: 0.65rem; }
-    .error { color: #fda4af; }
-    .metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr)); gap: 0.75rem; margin: 1rem 0; }
-    .metric strong { display: block; font-size: 1.4rem; }
-    details { margin: 0.65rem 0; }
-    summary { font-weight: 650; }
-    details[open] summary { margin-bottom: 1rem; }
-    .table { overflow-x: auto; }
-    table { border-collapse: collapse; width: 100%; margin-bottom: 0.75rem; text-align: left; }
-    th, td { padding: 0.4rem 0.6rem; border-bottom: 1px solid #475569; }
+    :root {
+      color-scheme: light;
+      --canvas: #f6f7f5;
+      --surface: #fff;
+      --ink: #191c1a;
+      --muted: #535b55;
+      --line: #dce1dc;
+      --accent: #245b47;
+      --accent-soft: #e9f2ed;
+      --radius: 0.75rem;
+      background: var(--canvas);
+      color: var(--ink);
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; }
+    h1, h2, h3, p, dl { margin: 0; }
+    a { color: var(--accent); text-underline-offset: 0.2em; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .wrap { width: min(73rem, calc(100% - 2rem)); margin-inline: auto; }
+    .muted { color: var(--muted); }
+
+    .masthead { background: var(--surface); border-bottom: 1px solid var(--line); }
+    .masthead .wrap, .report-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.75rem 1rem;
+    }
+    .masthead .wrap { padding-block: 0.75rem; }
+    .brand { display: flex; align-items: center; gap: 0.6rem; font-weight: 700; letter-spacing: -0.02em; }
+    .brand-mark { display: grid; place-items: center; width: 2rem; aspect-ratio: 1; border-radius: 0.5rem; background: var(--accent); color: white; }
+    nav { display: flex; flex-wrap: wrap; gap: 0.25rem; }
+    nav a, .button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 2.75rem;
+      border-radius: 0.45rem;
+      padding: 0.5rem 0.8rem;
+      font: inherit;
+      font-size: 0.875rem;
+      font-weight: 650;
+      text-decoration: none;
+    }
+    nav a { color: var(--muted); }
+    nav a:hover, nav a[aria-current] { color: var(--accent); background: var(--accent-soft); }
+
+    main { padding-block: clamp(2rem, 5vw, 4rem); }
+    .intro { margin-bottom: 1.8rem; }
+    h1 { font-size: clamp(2.25rem, 5vw, 3.5rem); line-height: 1.08; letter-spacing: -0.055em; }
+    .intro p { margin-top: 0.65rem; }
+    h2 { font-size: 1.15rem; letter-spacing: -0.018em; }
+    h3 { font-size: 0.95rem; }
+    .workspace { display: grid; grid-template-columns: minmax(17rem, 19rem) minmax(0, 1fr); align-items: start; gap: 1.25rem; }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); min-width: 0; }
+    .upload, .report { padding: clamp(1rem, 2.25vw, 1.6rem); }
+    form { display: grid; gap: 1rem; margin-top: 1rem; }
+    label { display: grid; gap: 0.35rem; min-width: 0; font-size: 0.875rem; font-weight: 650; }
+    input { width: 100%; min-width: 0; font: inherit; min-height: 2.75rem; color: var(--ink); }
+    input[type="file"] { padding: 0.35rem; }
+    input::file-selector-button { font: inherit; padding: 0.35rem 0.55rem; margin-right: 0.5rem; border: 0; border-radius: 0.3rem; background: var(--accent-soft); color: var(--accent); cursor: pointer; }
+    input[type="number"], input[type="file"] { border: 1px solid var(--line); border-radius: 0.45rem; background: var(--canvas); }
+    input[type="number"] { padding-inline: 0.65rem; }
+    .rule-fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.65rem; }
+    .hint { font-size: 0.8rem; margin-top: 0.4rem; }
+    .button { cursor: pointer; border: 1px solid var(--line); background: var(--surface); }
+    .button:hover { background: var(--accent-soft); }
+    .primary { border-color: var(--accent); background: var(--accent); color: #fff; }
+    .primary:hover { filter: brightness(0.9); background: var(--accent); }
+    .message { margin-top: 1rem; padding: 0.75rem; border: 1px solid var(--line); border-radius: 0.45rem; background: var(--canvas); overflow-wrap: anywhere; }
+
+    .report-heading { align-items: flex-start; }
+    .report-heading p { font-size: 0.875rem; margin-top: 0.2rem; overflow-wrap: anywhere; }
+    .metrics { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-block: 1.25rem 1.5rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--canvas); }
+    .metric { padding: 0.8rem; }
+    .metric + .metric { border-inline-start: 1px solid var(--line); }
+    .metric dt { font-size: 0.8rem; color: var(--muted); }
+    .metric dd { margin: 0; font-size: 1.55rem; line-height: 1.25; font-weight: 700; font-variant-numeric: tabular-nums; }
+    .high-total { color: var(--accent); }
+
+    details { margin-top: 0.65rem; border: 1px solid var(--line); border-radius: 0.55rem; }
+    summary { cursor: pointer; display: flex; align-items: center; gap: 0.7rem; min-height: 3.2rem; padding: 0.7rem 0.85rem; list-style: none; border-radius: 0.55rem; }
+    summary::-webkit-details-marker { display: none; }
+    summary:hover, details[open] > summary { background: var(--canvas); }
+    summary::after { content: ""; width: 0.45rem; height: 0.45rem; margin-inline: auto 0.2rem; flex: none; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(45deg); }
+    details[open] > summary::after { transform: rotate(225deg); }
+    .severity { flex: none; min-width: 4.3rem; padding: 0.2rem 0.45rem; border-radius: 0.3rem; background: var(--canvas); color: var(--muted); font-size: 0.8rem; font-weight: 700; text-align: center; }
+    .severity.high { background: var(--accent-soft); color: var(--accent); }
+    .identity { flex: 1; min-width: 0; line-height: 1.35; overflow-wrap: anywhere; }
+    .identity small, .failure-count { display: block; font-size: 0.8rem; color: var(--muted); }
+    .failure-count { flex: none; text-align: right; }
+    .detail { border-top: 1px solid var(--line); padding: 0.85rem; }
+    .detail p { margin-bottom: 0.65rem; font-size: 0.875rem; }
+    .detail ul { margin-block: 0.35rem 0; padding-left: 1.2rem; font-size: 0.875rem; }
+    .table { overflow-x: auto; margin-block: 0.8rem; }
+    table { border-collapse: collapse; width: 100%; text-align: left; font-size: 0.8rem; }
+    th, td { padding: 0.4rem 0.55rem; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    th { color: var(--muted); white-space: normal; }
+    td { font-variant-numeric: tabular-nums; }
+
+    @media (max-width: 50rem) {
+      .workspace { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 33rem) {
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .metric:nth-child(3) { border-inline-start: 0; }
+      .metric:nth-child(n+3) { border-block-start: 1px solid var(--line); }
+      summary { gap: 0.45rem; padding-inline: 0.55rem; }
+      .severity { min-width: 0; }
+      th, td { padding-inline: 0.3rem; }
+      td:first-child { white-space: normal; }
+    }
   </style>
 </head>
 <body>
-  <main>
-    <header>
-      <h1>Mini SOC authentication triage</h1>
+  <header class="masthead">
+    <div class="wrap">
+      <div class="brand"><span class="brand-mark" aria-hidden="true">M</span>Mini SOC</div>
       <nav aria-label="Demo datasets">
-        <a href="/?demo=mixed">Mixed activity demo</a>
-        <a href="/?demo=normal">Normal login demo</a>
+        <a href="/?demo=mixed"{% if request.method == 'GET' and request.args.get('demo') != 'normal' %} aria-current="page"{% endif %}>Mixed activity</a>
+        <a href="/?demo=normal"{% if request.method == 'GET' and request.args.get('demo') == 'normal' %} aria-current="page"{% endif %}>Normal login</a>
       </nav>
-    </header>
+    </div>
+  </header>
 
-    <section aria-label="Analyze authentication logs">
-      <form action="/" method="post" enctype="multipart/form-data">
-        <label>Authentication CSV <input type="file" name="csv" accept=".csv,text/csv" required></label>
-        <label>Minimum failures <input name="threshold" type="number" min="1" value="{{ rule.threshold }}" required></label>
-        <label>Window in minutes <input name="window_minutes" type="number" min="1" value="{{ rule.window_minutes }}" required></label>
-        <button type="submit">Analyze CSV</button>
-      </form>
-      <p class="muted">Upload a synthetic log. The request limit is {{ config.MAX_CONTENT_LENGTH // 1024 }} KiB.</p>
-      {% if error %}<p class="error" role="alert">{{ error }}</p>{% endif %}
-    </section>
+  <main class="wrap">
+    <div class="intro">
+      <h1>Authentication triage</h1>
+      <p class="muted">Review suspicious sign-in attempts and trace each alert to the original log.</p>
+    </div>
 
-    {% if report %}
-      <section aria-labelledby="report-title">
-        <h2 id="report-title">Investigation report</h2>
-        <p>{{ report.source }}</p>
-        <div class="metrics">
-          <div class="metric">Valid events <strong>{{ report.valid_events }}</strong></div>
-          <div class="metric">Alerts <strong>{{ report.alert_count }}</strong></div>
-          <div class="metric">High severity <strong>{{ report.alerts | selectattr('severity', 'equalto', 'high') | list | length }}</strong></div>
-          <div class="metric">Skipped rows <strong>{{ report.skipped_rows }}</strong></div>
-        </div>
-        <p><a href="data:application/json;base64,{{ download }}" download="mini-soc-report.json">Download JSON report</a></p>
-        {% if report.warnings %}
-          <details>
-            <summary>Skipped rows</summary>
-            <ul>{% for warning in report.warnings %}<li>Line {{ warning.line }}: {{ warning.reason }}</li>{% endfor %}</ul>
-          </details>
-        {% endif %}
-        {% for alert in report.alerts | sort(attribute='severity') %}
-          <details>
-            <summary>{{ alert.severity | title }} · {{ alert.username }} · {{ alert.source_ip }} · {{ alert.failure_count }} failures</summary>
-            <p>{{ alert.id }} · {{ alert.title }} · <a href="{{ alert.technique.url }}">MITRE ATT&amp;CK {{ alert.technique.id }}</a></p>
-            <p>{{ alert.assessment }}</p>
-            <div class="table">
-              <table aria-label="{{ alert.id }} evidence">
-                <thead><tr><th scope="col">Time (UTC)</th><th scope="col">Outcome</th><th scope="col">CSV line</th></tr></thead>
-                <tbody>
-                  {% for event in alert.evidence %}
-                    <tr><td>{{ event.timestamp }}</td><td>{{ event.outcome }}</td><td>{{ event.line }}</td></tr>
-                  {% endfor %}
-                </tbody>
-              </table>
-            </div>
-            <ul>{% for recommendation in alert.recommendations %}<li>{{ recommendation }}</li>{% endfor %}</ul>
-          </details>
-        {% else %}
-          <p>No alerts matched the rule.</p>
-        {% endfor %}
+    <div class="workspace">
+      <section class="panel upload" aria-labelledby="upload-title">
+        <h2 id="upload-title">Analyze a CSV</h2>
+        <form action="/" method="post" enctype="multipart/form-data">
+          <div>
+            <label>Authentication log
+              <input type="file" name="csv" accept=".csv,text/csv" aria-describedby="upload-hint" required>
+            </label>
+            <p class="hint muted" id="upload-hint">Synthetic logs only. {{ config.MAX_CONTENT_LENGTH // 1024 }} KiB request limit.</p>
+          </div>
+          <div class="rule-fields">
+            <label>Minimum failures <input name="threshold" type="number" min="1" value="{{ rule.threshold }}" required></label>
+            <label>Window (min) <input name="window_minutes" type="number" min="1" value="{{ rule.window_minutes }}" required></label>
+          </div>
+          <button class="button primary" type="submit">Analyze CSV</button>
+        </form>
+        {% if error %}<p class="message" role="alert">{{ error }}</p>{% endif %}
       </section>
-    {% endif %}
+
+      {% if report %}
+        <section class="panel report" aria-labelledby="report-title">
+          <div class="report-heading">
+            <div>
+              <h2 id="report-title">Investigation report</h2>
+              <p class="muted">{{ report.source }}</p>
+            </div>
+            <a class="button" href="data:application/json;base64,{{ download }}" download="mini-soc-report.json">Download JSON report</a>
+          </div>
+
+          <dl class="metrics">
+            <div class="metric"><dt>Valid events</dt><dd>{{ report.valid_events }}</dd></div>
+            <div class="metric"><dt>Alerts</dt><dd>{{ report.alert_count }}</dd></div>
+            <div class="metric"><dt>High severity</dt><dd class="high-total">{{ report.alerts | selectattr('severity', 'equalto', 'high') | list | length }}</dd></div>
+            <div class="metric"><dt>Skipped rows</dt><dd>{{ report.skipped_rows }}</dd></div>
+          </dl>
+          {% if report.warnings %}
+            <details>
+              <summary><strong>View skipped rows</strong></summary>
+              <div class="detail"><ul>{% for warning in report.warnings %}<li>Line {{ warning.line }}: {{ warning.reason }}</li>{% endfor %}</ul></div>
+            </details>
+          {% endif %}
+          {% for alert in report.alerts | sort(attribute='severity') %}
+            <details{% if loop.first %} open{% endif %}>
+              <summary>
+                <span class="severity {{ alert.severity }}">{{ alert.severity | title }}</span>
+                <span class="identity"><strong>{{ alert.username }}</strong><small>{{ alert.source_ip }}</small></span>
+                <span class="failure-count">{{ alert.failure_count }} failures</span>
+              </summary>
+              <div class="detail">
+                <p><strong>{{ alert.id }} · {{ alert.title }}</strong> · <a href="{{ alert.technique.url }}">MITRE ATT&amp;CK {{ alert.technique.id }}</a></p>
+                <p>{{ alert.assessment }}</p>
+                <div class="table">
+                  <table aria-label="{{ alert.id }} evidence">
+                    <thead><tr><th scope="col">Time (UTC)</th><th scope="col">Outcome</th><th scope="col">CSV line</th></tr></thead>
+                    <tbody>
+                      {% for event in alert.evidence %}
+                        <tr><td>{{ event.timestamp[:10] }}<wbr>{{ event.timestamp[10:] }}</td><td>{{ event.outcome }}</td><td>{{ event.line }}</td></tr>
+                      {% endfor %}
+                    </tbody>
+                  </table>
+                </div>
+                <h3>Recommended checks</h3>
+                <ul>{% for recommendation in alert.recommendations %}<li>{{ recommendation }}</li>{% endfor %}</ul>
+              </div>
+            </details>
+          {% else %}
+            <p class="message">No alerts matched the rule.</p>
+          {% endfor %}
+        </section>
+      {% endif %}
+    </div>
   </main>
 </body>
 </html>
